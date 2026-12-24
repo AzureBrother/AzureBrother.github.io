@@ -95,6 +95,11 @@ legend{font-weight:600;margin-bottom:10px}
 .articles figure{aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:14px}
 .articles img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .articles a:hover img{transform:scale(1.04)}
+.articles a.latest{grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+.articles a.latest figure{margin:0}
+.articles a.latest h3{font:400 clamp(32px,4vw,48px)/1 var(--display);margin-bottom:10px}
+.articles a.latest p{font-size:16px}
+.articles .tag{display:inline-block;font:13px var(--mono);color:#03141c;background:var(--green);border-radius:4px;padding:2px 8px;margin-bottom:12px}
 .articles a:hover h3{color:var(--cyan)}
 .articles p{color:var(--dim);font-size:15px}
 
@@ -115,6 +120,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
  section{padding:64px 0}
  nav a:not(.yt){display:none}
  .hero .wrap,.sim,.articles{grid-template-columns:1fr}
+ .articles a.latest{grid-template-columns:1fr;gap:0}
+ .articles a.latest figure{margin-bottom:14px}
  .print{max-width:300px}
  .story-grid{display:block}
  .stage{top:64px;height:auto;z-index:5;background:var(--bg);padding:8px 0}
@@ -226,6 +233,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
  <div class="wrap">
   <h2>How-to guides</h2>
   <div class="articles">
+   <a class="latest" href="articles/entra-id-admin-mfa-baseline"><figure><img loading="lazy" src="https://img.youtube.com/vi/2yfH2J6Zk4E/maxresdefault.jpg" alt=""></figure><div><span class="tag">New</span><h3>Your Admin MFA Isn't Enough</h3><p>Standard MFA can't stop AiTM session theft. Require a compliant device and phishing-resistant passkeys for admins, and avoid the common "All resources" scoping mistake.</p></div></a>
    <a href="articles/Passwordless-from-Day-One"><figure><img loading="lazy" src="https://img.youtube.com/vi/rQRqaaSdHvU/maxresdefault.jpg" alt=""></figure><h3>Passwordless from Day One</h3><p>Onboard new employees with Autopilot, TAP, Windows Hello for Business and passkeys.</p></a>
    <a href="articles/Nobody-Registers-Passkeys-Until-You-Do-This"><figure><img loading="lazy" src="https://img.youtube.com/vi/J0CaUcqbvNQ/maxresdefault.jpg" alt=""></figure><h3>Entra ID Registration Campaigns</h3><p>Nudge users to register passkeys instead of waiting for them to find the option.</p></a>
    <a href="articles/entra-id-ca-blueprint"><figure><img loading="lazy" src="https://img.youtube.com/vi/rp_MARpOai4/maxresdefault.jpg" alt=""></figure><h3>Conditional Access Blueprint</h3><p>Seven foundational Zero Trust policies using Entra ID P1.</p></a>
