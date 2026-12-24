@@ -202,7 +202,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <section id="ca">
  <div class="wrap">
   <h2>Would this sign-in get through?</h2>
-  <p class="lead">Pick a sign-in to Office 365 and see which policies from the <a href="articles/entra-id-ca-blueprint">Conditional Access blueprint</a> apply.</p>
+  <p class="lead">Pick a sign-in to Office 365 and see which policies from the <a href="articles/entra-id-ca-blueprint">Conditional Access blueprint</a> apply, with CA10 as updated in <a href="articles/entra-id-admin-mfa-baseline">the admin MFA guide</a>.</p>
   <div class="sim">
    <form id="simForm">
     <fieldset><legend>Who is signing in?</legend><div class="chips">
@@ -324,19 +324,19 @@ var P=[
  ['CA03','Block legacy authentication',function(s){return s.how==='legacy'},true],
  ['CA04','12-hour sign-in frequency, never persistent',function(s){return s.how==='browser'&&s.dev!=='compliant'}],
  ['CA05','Web only: block desktop apps on unmanaged devices',function(s){return s.how==='app'&&s.dev==='byod'},true],
- ['CA10','Admins: phishing-resistant MFA or compliant device; 4-hour sessions',function(s){return s.who==='admin'}],
+ ['CA10','Admins: phishing-resistant MFA and compliant device; 4-hour sessions',function(s){return s.who==='admin'},function(s){return s.dev!=='compliant'}],
  ['CA20','Guests: require MFA; 8-hour sessions',function(s){return s.who==='guest'}]];
 function simulate(){
   var d=new FormData($('#simForm')), s={who:d.get('who'),dev:d.get('dev'),how:d.get('how')}, blocked=[];
   $('#policies').innerHTML=P.map(function(p){
-    var hit=p[2](s); if(hit&&p[3]) blocked.push(p[0]);
-    return '<li class="'+(hit?(p[3]?'deny':'hit'):'')+'"><b>'+p[0]+'</b><span>'+p[1]+'<span style="position:absolute;left:-9999px">'+(hit?', applies':', does not apply')+'</span></span></li>';
+    var hit=p[2](s), deny=hit&&(typeof p[3]==='function'?p[3](s):p[3]); if(deny) blocked.push(p[0]);
+    return '<li class="'+(hit?(deny?'deny':'hit'):'')+'"><b>'+p[0]+'</b><span>'+p[1]+'<span style="position:absolute;left:-9999px">'+(hit?', applies':', does not apply')+'</span></span></li>';
   }).join('');
   var v=$('#verdict'), why;
-  if(blocked.length){ v.textContent='Blocked'; why='Stopped by '+blocked.join(' and ')+'. A block wins over any grant.'; }
+  if(blocked.length){ v.textContent='Blocked'; why=blocked.indexOf('CA10')>-1&&blocked.length===1?'CA10 requires a compliant device and phishing-resistant MFA together. This device is not compliant, so the sign-in cannot meet the policy.':'Stopped by '+blocked.join(' and ')+'. A block wins over any grant.'; }
   else{
     v.textContent='Allowed, with conditions';
-    why=s.who==='admin'?(s.dev==='compliant'?'MFA is required. The compliant device satisfies CA10.':'MFA must be phishing-resistant, because the device is not compliant.'):'The user must complete MFA'+(s.how==='browser'&&s.dev!=='compliant'?', and the browser session will not persist.':'.');
+    why=s.who==='admin'?'CA10 requires phishing-resistant MFA, such as a FIDO2 passkey. The compliant device meets the second requirement.':'The user must complete MFA'+(s.how==='browser'&&s.dev!=='compliant'?', and the browser session will not persist.':'.');
     if(s.dev==='phone'&&s.how==='app') why+=' The blueprint leaves phones to app protection policies.';
   }
   v.className=blocked.length?'block':''; $('#why').textContent=why;
