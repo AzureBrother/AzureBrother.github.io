@@ -1,8 +1,8 @@
 # Your Admin MFA Isn't Enough: Locking Down Microsoft Entra ID Admins
 
-Standard MFA—including Microsoft Authenticator push notifications—is no longer enough to protect your privileged Microsoft Entra ID accounts.
+Standard MFA - including Microsoft Authenticator push notifications - is no longer enough to protect your privileged Microsoft Entra ID accounts.
 
-With AI-driven phishing and Adversary-in-the-Middle (AiTM) relay pages, an attacker can craft a hyper-personalized lure, sit transparently between your admin and Microsoft's real sign-in page, let the admin complete MFA normally, and walk away with the **session token**—without ever needing the password.
+With AI-driven phishing and Adversary-in-the-Middle (AiTM) relay pages, an attacker can craft a hyper-personalized lure, sit transparently between your admin and Microsoft's real sign-in page, let the admin complete MFA normally, and walk away with the **session token** - without ever needing the password.
 
 In my previous [Conditional Access Policies Blueprint](./entra-id-ca-blueprint.md), **CA10** required admins to satisfy *either* phishing-resistant MFA *or* a compliant device. Today, **either/or is no longer enough**. Your cloud admins need **both**.
 
@@ -39,7 +39,7 @@ That leaves a massive blind spot. Targeting only the admin portals misses:
 * **Azure CLI**
 * **Azure PowerShell**
 
-An attacker doesn't need the web portal to compromise your tenant—scripting against Graph or Azure CLI is faster and quieter. **Always scope your admin Conditional Access policy to `All resources`.**
+An attacker doesn't need the web portal to compromise your tenant-scripting against Graph or Azure CLI is faster and quieter. **Always scope your admin Conditional Access policy to `All resources`.**
 
 ---
 
@@ -75,7 +75,7 @@ Now update your admin Conditional Access policy (**CA10**) from *"either/or"* to
    * Under **For multiple controls**, select **Require all the selected controls**.
 5. Acknowledge the lockout warning and click **Save**.
 
-> **Bootstrap Tip:** Because `All resources` covers `mysignins.microsoft.com`, admins who don't yet have a passkey registered won't be able to sign in to register one once enforced. Issue a time-limited **Temporary Access Pass (TAP)**—or register keys during your pilot phase—before flipping the policy from Report-only to On.
+> **Bootstrap Tip:** Because `All resources` covers `mysignins.microsoft.com`, admins who don't yet have a passkey registered won't be able to sign in to register one once enforced. Issue a time-limited **Temporary Access Pass (TAP)**—or register keys during your pilot phase-before flipping the policy from Report-only to On.
 
 ---
 
@@ -93,7 +93,7 @@ What if you work with external consultants who don't have an Intune-compliant co
 Before flipping enforcement to **On** for all admins, make sure these seven guardrails are in place:
 
 1. **Two Break-Glass Accounts:** Cloud-only Global Admins excluded from every Conditional Access policy, protected with offline FIDO2 security keys, and monitored with an alert on the very first sign-in.
-2. **Dedicated Cloud-Only Admin Accounts:** Admins must use a dedicated cloud-only account (no mailbox, not synced from on-premises AD) for privileged work—never their daily email/browsing account.
+2. **Dedicated Cloud-Only Admin Accounts:** Admins must use a dedicated cloud-only account (no mailbox, not synced from on-premises AD) for privileged work - never their daily email/browsing account.
 3. **Eligible PIM Roles Only:** Never assign privileged roles permanently. Make roles **Eligible** in Privileged Identity Management (PIM) with time-bound activation and require **phishing-resistant MFA** on activation.
 4. **Token Protection & Continuous Access Evaluation (CAE):** Enable **Token Protection** where supported to bind tokens to the device, and leverage **CAE** so active sessions are revoked near real time when risk changes.
 5. **High-Signal Security Alerts:** Alert your security team via Microsoft Sentinel or Log Analytics on **CA policy changes**, **break-glass sign-ins**, **new passkey registrations**, and **privileged role activations**.
