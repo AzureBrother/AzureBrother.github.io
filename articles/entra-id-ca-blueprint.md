@@ -82,6 +82,8 @@ Admins hold the keys to the kingdom. They require a much higher standard of secu
 * **Grant Control:** Require one of the selected controls: **Require authentication strength (Phishing-Resistant MFA)** OR **Require device to be marked as compliant**.
 * **Session Control:** Sign-in frequency (4 hours) AND Never persistent.
 
+> **Update, December 2026:** "either/or" is no longer enough for admins. Change CA10 to **Require all the selected controls**, so admins need both phishing-resistant MFA and a compliant device. See [Your Admin MFA Isn't Enough](/articles/entra-id-admin-mfa-baseline) for the full walkthrough.
+
 #### 7. CA20 - Guest Users - Office 365 - Require MFA
 Don't let external collaborators be your weak link.
 * **Target Users:** All Guest and external users
