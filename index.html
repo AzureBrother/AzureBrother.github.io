@@ -80,14 +80,22 @@ legend{font-weight:600;margin-bottom:10px}
 .chips input:checked+span{background:var(--cyan);border-color:var(--cyan);color:#03141c;font-weight:600}
 .chips input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
 .result{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
-#verdict{font:400 44px/1 var(--display);color:var(--green)}
-#verdict.block{color:var(--red)}
-#why{color:var(--dim);font-size:14px;margin:8px 0 18px;min-height:46px}
-#policies{list-style:none;display:grid;gap:6px}
-#policies li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 12px;border-left:3px solid var(--line);font-size:14px;color:#5f7a90}
-#policies li b{font:14px var(--mono)}
-#policies li.hit{border-color:var(--cyan);color:var(--text);background:var(--panel2)}
-#policies li.deny{border-color:var(--red);color:var(--text);background:rgba(255,84,112,.1)}
+#verdict,#pkVerdict{font:400 44px/1 var(--display);color:var(--green)}
+#verdict.block,#pkVerdict.block{color:var(--red)}
+#pkVerdict.warn{color:var(--amber)}
+#why,#pkWhy{color:var(--dim);font-size:14px;margin:8px 0 18px;min-height:46px}
+#policies,#pkOptions{list-style:none;display:grid;gap:6px}
+#policies li,#pkOptions li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 12px;border-left:3px solid var(--line);font-size:14px;color:#5f7a90}
+#policies li b,#pkOptions li b{font:14px var(--mono)}
+#policies li.hit,#pkOptions li.hit{border-color:var(--cyan);color:var(--text);background:var(--panel2)}
+#pkOptions li.best{border-color:var(--green);color:var(--text);background:rgba(57,255,136,.07)}
+#pkOptions li.warn{border-color:var(--amber);color:var(--text);background:rgba(255,176,32,.08)}
+#policies li.deny,#pkOptions li.deny{border-color:var(--red);color:var(--text);background:rgba(255,84,112,.1)}
+.pk-meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font:13px/1.55 var(--mono);color:var(--dim)}
+.pk-meta strong{color:var(--cyan);font-weight:400}
+.pk-docs{list-style:none;display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;font-size:13.5px}
+.pk-docs a{text-decoration:none}
+.pk-docs a:hover{text-decoration:underline}
 .small{font-size:13px;color:var(--dim);margin-top:16px}
 
 .articles{display:grid;grid-template-columns:repeat(2,1fr);gap:40px 28px;margin-top:36px}
@@ -194,8 +202,35 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <section class="band" id="tools">
  <div class="wrap">
   <h2>Which passkey should you use?</h2>
-  <p class="lead">Answer a few questions about the user's hardware and your Entra ID policy. You get a recommendation with links to the Microsoft docs.</p>
-  <iframe id="passkeyFlow" src="./tools/passkey-flow.html" title="Entra ID passkey decision flow" loading="lazy" scrolling="no"></iframe>
+  <p class="lead">Pick the user's role, device, and Entra ID passkey policy to see the recommended phishing-resistant option, required Passkey Profile settings, and Microsoft docs.</p>
+  <div class="sim">
+   <form id="pkForm">
+    <fieldset><legend>Who is the user?</legend><div class="chips">
+     <label><input type="radio" name="who" value="user" checked><span>Standard user</span></label>
+     <label><input type="radio" name="who" value="admin"><span>Admin / privileged</span></label></div></fieldset>
+    <fieldset><legend>Which device?</legend><div class="chips">
+     <label><input type="radio" name="dev" value="win_mgd" checked><span>Managed Windows PC</span></label>
+     <label><input type="radio" name="dev" value="win_byod"><span>Personal Windows PC</span></label>
+     <label><input type="radio" name="dev" value="mac_mgd"><span>Managed Mac (PSSO)</span></label>
+     <label><input type="radio" name="dev" value="mac_byod"><span>Personal Mac</span></label>
+     <label><input type="radio" name="dev" value="mobile_ok"><span>iOS 17+ / Android 14+</span></label>
+     <label><input type="radio" name="dev" value="mobile_old"><span>Older phone</span></label>
+     <label><input type="radio" name="dev" value="linux"><span>Linux</span></label></div></fieldset>
+    <fieldset><legend>Physical FIDO2 security key available?</legend><div class="chips">
+     <label><input type="radio" name="key" value="no" checked><span>No</span></label>
+     <label><input type="radio" name="key" value="yes"><span>Yes (e.g. YubiKey)</span></label></div></fieldset>
+    <fieldset><legend>Does policy allow synced passkeys?</legend><div class="chips">
+     <label><input type="radio" name="sync" value="no" checked><span>No, device-bound only</span></label>
+     <label><input type="radio" name="sync" value="yes"><span>Yes, synced allowed</span></label></div></fieldset>
+   </form>
+   <div class="result">
+    <div id="pkVerdict" aria-live="polite"></div><p id="pkWhy"></p>
+    <ul id="pkOptions"></ul>
+    <div class="pk-meta" id="pkProfile"></div>
+    <ul class="pk-docs" id="pkDocs"></ul>
+    <p class="small">Based on Microsoft Entra ID Passkey Profiles, Windows Hello for Business, Platform SSO, and Authenticator passkey docs. <a href="tools/passkey-flow.html">Open standalone view</a>.</p>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -277,11 +312,114 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 (function(){
 var $=function(s){return document.querySelector(s)}, all=function(s){return [].slice.call(document.querySelectorAll(s))};
 
-// Passkey tool reports its own height
-addEventListener('message',function(e){
-  var f=$('#passkeyFlow');
-  if(e.source===f.contentWindow && e.data && typeof e.data.azureBrotherPasskeyFlowHeight==='number') f.style.height=(e.data.azureBrotherPasskeyFlowHeight+8)+'px';
-});
+// Passkey picker simulator
+var DOCS={
+  fido2:['Enable passkeys (FIDO2)','https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-passkeys-fido2'],
+  compat:['FIDO2 compatibility','https://learn.microsoft.com/en-us/entra/identity/authentication/concept-fido2-compatibility'],
+  synced:['Enable synced passkeys','https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-synced-passkeys'],
+  concept:['Device-bound vs. synced','https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-passkeys-fido2'],
+  whfb:['Windows Hello for Business','https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-windows-hello'],
+  psso:['macOS Platform SSO','https://learn.microsoft.com/en-us/entra/identity/devices/macos-psso'],
+  maccred:['Platform Credential for macOS','https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-platform-credential-for-macos'],
+  auth:['Passkeys in Authenticator','https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-enable-authenticator-passkey'],
+  faq:['Entra passkey FAQs','https://learn.microsoft.com/en-us/entra/identity/authentication/passkey-faq']
+};
+function pickPasskey(){
+  var d=new FormData($('#pkForm')), s={who:d.get('who'),dev:d.get('dev'),key:d.get('key'),sync:d.get('sync')};
+  var isAdmin=s.who==='admin', hasKey=s.key==='yes', allowSync=s.sync==='yes';
+  var title, why, cls='', profile, docs=[], best='';
+
+  if(isAdmin){
+    if(hasKey){
+      title='Use two attested FIDO2 security keys';
+      why='Microsoft\'s recommended baseline for privileged accounts: portable across every OS, hardware-bound, and supports cryptographic attestation. Register a primary and backup key.';
+      profile='<strong>Passkey Profile:</strong> Device-bound · Enforce attestation: <strong>Enabled</strong> · Target approved hardware AAGUIDs.';
+      docs=['fido2','compat']; best='FIDO2';
+    }else if(s.dev==='win_mgd'){
+      title='Windows Hello for Business (+ issue FIDO2 keys)'; cls='warn';
+      why='WHfB provides phishing-resistant, device-bound sign-in on this managed PC. Still issue two attested hardware FIDO2 keys for backup, recovery, and FIDO2-only admin Authentication Strengths.';
+      profile='<strong>Method:</strong> WHfB (independent of FIDO2 profiles) · Add a <strong>Device-bound + Attested</strong> FIDO2 profile for admin keys.';
+      docs=['whfb','fido2']; best='WHfB';
+    }else if(s.dev==='mac_mgd'){
+      title='Platform SSO for macOS (+ issue FIDO2 keys)'; cls='warn';
+      why='Platform SSO\'s Secure Enclave Platform Credential provides device-bound, phishing-resistant sign-in on this managed Mac. Pair with two attested hardware FIDO2 keys for admin backup and cross-device access.';
+      profile='<strong>Method:</strong> macOS Platform Credential via MDM + Enterprise SSO plug-in · Add an <strong>Attested FIDO2</strong> profile for admin keys.';
+      docs=['psso','maccred','fido2']; best='PSSO';
+    }else if(s.dev==='mobile_ok'){
+      title='Authenticator passkey (+ issue FIDO2 keys)'; cls='warn';
+      why='A device-bound passkey in Microsoft Authenticator supports attestation on iOS 17+ / Android 14+ with a current app build. For admins, still issue two hardware FIDO2 keys as the primary baseline.';
+      profile='<strong>Passkey Profile:</strong> Device-bound · Enforce attestation: <strong>Enabled</strong> · Allow Microsoft Authenticator iOS/Android AAGUIDs.';
+      docs=['auth','fido2']; best='Auth';
+    }else{
+      title='Issue attested FIDO2 keys (and a compliant device)'; cls='block';
+      why='Privileged accounts should not rely on unmanaged BYOD devices, older phones, or unattested synced passkeys. Provision a managed/compliant device and two attested hardware FIDO2 security keys.';
+      profile='<strong>Passkey Profile:</strong> Device-bound · Enforce attestation: <strong>Enabled</strong> · Synced passkeys: <strong>Blocked for admins</strong>.';
+      docs=['fido2','concept']; best='FIDO2';
+    }
+  }else{
+    if(hasKey){
+      title='Use a FIDO2 security key';
+      why='The most portable device-bound option — works across Windows, macOS, Linux, and mobile (USB/NFC) and supports hardware attestation with AAGUID allowlists.';
+      profile='<strong>Passkey Profile:</strong> Device-bound · Enforce attestation: <strong>Enabled</strong> · Allow approved key AAGUIDs.';
+      docs=['fido2','compat']; best='FIDO2';
+    }else if(allowSync){
+      title='Use a synced passkey';
+      why='Lowest friction for non-privileged users: the encrypted key follows them across devices via iCloud Keychain, Google Password Manager, or 1Password. Synced passkeys do not support cryptographic attestation, so restrict allowed providers by AAGUID.';
+      profile='<strong>Passkey Profile:</strong> Synced · Enforce attestation: <strong>Disabled</strong> · Target approved provider AAGUIDs.';
+      docs=['synced','concept']; best='Synced';
+    }else if(s.dev==='win_mgd'){
+      title='Use Windows Hello for Business';
+      why='On an Entra-joined or hybrid-joined managed PC, WHfB creates a TPM-backed, phishing-resistant credential unlocked with PIN or biometrics. Pair with an Authenticator passkey if they also sign in from other devices.';
+      profile='<strong>Method:</strong> Windows Hello for Business (operates independently of FIDO2 Passkey Profiles).';
+      docs=['whfb','auth']; best='WHfB';
+    }else if(s.dev==='win_byod'){
+      title='Entra passkey on Windows (or Authenticator)'; cls='warn';
+      why='Unmanaged BYOD Windows PCs cannot use full WHfB, but can save a device-bound Entra passkey locally in Windows Hello — provided attestation is disabled and Windows Hello hardware/VBS AAGUIDs are allowed. If your tenant enforces attestation, use a passkey in Microsoft Authenticator (QR + Bluetooth) instead.';
+      profile='<strong>Passkey Profile (Windows passkey):</strong> Device-bound · Enforce attestation: <strong>Disabled</strong> · Allow Windows Hello Hardware/VBS AAGUIDs (<code>08987058-…</code>, <code>9ddd1817-…</code>).';
+      docs=['fido2','auth','concept']; best='WinPK';
+    }else if(s.dev==='mac_mgd'){
+      title='Use Platform SSO for macOS';
+      why='On a company-owned Mac enrolled in MDM with the Microsoft Enterprise SSO plug-in, Platform SSO\'s Secure Enclave Platform Credential provides device-bound, phishing-resistant sign-in unlocked with Touch ID.';
+      profile='<strong>Method:</strong> macOS Platform Credential (MDM + Microsoft Enterprise SSO plug-in).';
+      docs=['psso','maccred']; best='PSSO';
+    }else if(s.dev==='mac_byod'){
+      title='Use Authenticator passkey (cross-device) or FIDO2 key';
+      why='Personal Macs cannot enroll in Platform SSO and have no unmanaged local equivalent to Windows Hello. Sign in on the Mac via QR code + Bluetooth proximity using a passkey in Microsoft Authenticator (iOS 17+ / Android 14+), or plug in a FIDO2 key.';
+      profile='<strong>Passkey Profile:</strong> Device-bound · Enforce attestation: <strong>Enabled</strong> · Allow Microsoft Authenticator &amp; FIDO2 AAGUIDs.';
+      docs=['auth','compat']; best='Auth';
+    }else if(s.dev==='mobile_ok'){
+      title='Use a passkey in Microsoft Authenticator';
+      why='iOS 17+ and Android 14+ with a current Microsoft Authenticator build support device-bound, attested passkeys natively — and can also sign into nearby laptops via QR + Bluetooth.';
+      profile='<strong>Passkey Profile:</strong> Device-bound · Enforce attestation: <strong>Enabled</strong> · Allow Microsoft Authenticator iOS/Android AAGUIDs.';
+      docs=['auth','fido2']; best='Auth';
+    }else if(s.dev==='mobile_old'){
+      title='No compliant passkey option on this phone'; cls='block';
+      why='No FIDO2 key, OS is below iOS 17 / Android 14 (required for Authenticator passkeys), and synced passkeys are blocked by policy. Upgrade the OS + Authenticator, issue a FIDO2 key, use WHfB on a managed PC, or allow synced passkeys for standard users.';
+      profile='<strong>Blocked by requirements:</strong> Authenticator passkeys require iOS 17+ or Android 14+ and a current app build.';
+      docs=['auth','faq']; best='';
+    }else{
+      title='No native platform credential on Linux'; cls='block';
+      why='WHfB, Platform SSO, and Authenticator do not cover Linux. With no physical key and synced passkeys blocked by policy, issue a FIDO2 security key or allow synced passkeys for non-privileged users.';
+      profile='<strong>Supported device-bound path on Linux:</strong> FIDO2 security key (USB/NFC).';
+      docs=['compat','fido2']; best='';
+    }
+  }
+
+  var opts=[
+    ['FIDO2', hasKey?'Hardware key ready; works on all platforms with attestation':'Hardware key (not currently available)', best==='FIDO2'?(cls==='block'?'warn':'best'):(hasKey?'hit':'')],
+    ['WHfB', s.dev==='win_mgd'?'Eligible on this managed, joined Windows PC':(s.dev==='win_byod'?'Not eligible on BYOD; local Windows Hello passkey requires attestation off':'Requires a managed, joined Windows PC'), best==='WHfB'?'best':(best==='WinPK'?'warn':(s.dev==='win_mgd'?'hit':''))],
+    ['PSSO', s.dev==='mac_mgd'?'Eligible via Secure Enclave Platform Credential':'Requires an MDM-managed Mac with Platform SSO', best==='PSSO'?'best':(s.dev==='mac_mgd'?'hit':'')],
+    ['Auth', s.dev==='mobile_old'?'Blocked: requires iOS 17+ or Android 14+ and current app':(s.dev==='linux'?'Not native on Linux (cross-device QR + Bluetooth requires a supported phone)':'Device-bound &amp; attested on iOS 17+ / Android 14+ (supports cross-device sign-in)'), best==='Auth'?'best':(s.dev==='mobile_old'?'deny':(s.dev==='mobile_ok'||s.dev==='mac_byod'?'hit':''))],
+    ['Synced', isAdmin?'Not recommended for admins (no hardware attestation)':(allowSync?'Allowed by policy (disable attestation &amp; restrict provider AAGUIDs)':'Blocked by tenant policy (device-bound only)'), best==='Synced'?'best':(isAdmin||!allowSync?'deny':'hit')]
+  ];
+
+  var v=$('#pkVerdict'); v.textContent=title; v.className=cls;
+  $('#pkWhy').textContent=why;
+  $('#pkOptions').innerHTML=opts.map(function(o){return '<li class="'+o[2]+'"><b>'+o[0]+'</b><span>'+o[1]+'</span></li>'}).join('');
+  $('#pkProfile').innerHTML=profile;
+  $('#pkDocs').innerHTML=docs.map(function(k){return '<li><a href="'+DOCS[k][1]+'" target="_blank" rel="noopener">↗ '+DOCS[k][0]+'</a></li>'}).join('');
+}
+$('#pkForm').addEventListener('change',pickPasskey); pickPasskey();
 
 // Fingerprint follows the pointer
 var print=$('#print');
