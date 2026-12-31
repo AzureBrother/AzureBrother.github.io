@@ -233,7 +233,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
  <div class="wrap">
   <h2>How-to guides</h2>
   <div class="articles">
-   <a class="latest" href="articles/entra-id-admin-mfa-baseline"><figure><img loading="lazy" src="https://img.youtube.com/vi/2yfH2J6Zk4E/maxresdefault.jpg" alt=""></figure><div><span class="tag">New</span><h3>Your Admin MFA Isn't Enough</h3><p>Standard MFA can't stop AiTM session theft. Require a compliant device and phishing-resistant passkeys for admins, and avoid the common "All resources" scoping mistake.</p></div></a>
+   <!-- TODO: Once the YouTube video is public, you can optionally replace src with https://img.youtube.com/vi/YOUR_VIDEO_ID/maxresdefault.jpg -->
+   <a class="latest" href="articles/stolen-app-secrets-skip-mfa"><figure><img loading="lazy" src="images/stolen-app-secrets-thumbnail.png" alt="Stolen App Secrets Skip MFA"></figure><div><span class="tag">New</span><h3>Stolen App Secrets Skip MFA</h3><p>Find every Entra ID app holding a secret or mail permission, alert on new credentials, block password additions, and scope mail access with Exchange Online RBAC.</p></div></a>
+   <a href="articles/entra-id-admin-mfa-baseline"><figure><img loading="lazy" src="https://img.youtube.com/vi/2yfH2J6Zk4E/maxresdefault.jpg" alt=""></figure><h3>Your Admin MFA Isn't Enough</h3><p>Require a compliant device and phishing-resistant passkeys for admins, and avoid the "All resources" scoping mistake.</p></a>
    <a href="articles/Passwordless-from-Day-One"><figure><img loading="lazy" src="https://img.youtube.com/vi/rQRqaaSdHvU/maxresdefault.jpg" alt=""></figure><h3>Passwordless from Day One</h3><p>Onboard new employees with Autopilot, TAP, Windows Hello for Business and passkeys.</p></a>
    <a href="articles/Nobody-Registers-Passkeys-Until-You-Do-This"><figure><img loading="lazy" src="https://img.youtube.com/vi/J0CaUcqbvNQ/maxresdefault.jpg" alt=""></figure><h3>Entra ID Registration Campaigns</h3><p>Nudge users to register passkeys instead of waiting for them to find the option.</p></a>
    <a href="articles/entra-id-ca-blueprint"><figure><img loading="lazy" src="https://img.youtube.com/vi/rp_MARpOai4/maxresdefault.jpg" alt=""></figure><h3>Conditional Access Blueprint</h3><p>Seven foundational Zero Trust policies using Entra ID P1.</p></a>
@@ -247,7 +249,12 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <h2>Scripts you can run</h2>
   <p class="lead">PowerShell and Microsoft Graph. Read the code before you run it, and fill in your own values.</p>
   <div class="tabs">
-   <button type="button" aria-pressed="true" data-f="Get-StaleGuestAccounts.ps1">Get-StaleGuestAccounts.ps1</button>
+   <button type="button" aria-pressed="true" data-f="Get-AppSecretInventory.ps1">Get-AppSecretInventory.ps1</button>
+   <button type="button" aria-pressed="false" data-f="Get-NewAppCredentials.ps1">Get-NewAppCredentials.ps1</button>
+   <button type="button" aria-pressed="false" data-f="Grant-AppPermissionToReadEmails.ps1">Grant-AppPermissionToReadEmails.ps1</button>
+   <button type="button" aria-pressed="false" data-f="Grant-AppPermissionToSendEmails.ps1">Grant-AppPermissionToSendEmails.ps1</button>
+   <button type="button" aria-pressed="false" data-f="Read-EmailSecrets.ps1">Read-EmailSecrets.ps1</button>
+   <button type="button" aria-pressed="false" data-f="Get-StaleGuestAccounts.ps1">Get-StaleGuestAccounts.ps1</button>
    <button type="button" aria-pressed="false" data-f="Grant-GraphAPIPermissions.ps1">Grant-GraphAPIPermissions.ps1</button>
   </div>
   <pre tabindex="0"><code id="code">Loading script…</code></pre>
@@ -356,7 +363,7 @@ function load(f){
 }
 all('.tabs button').forEach(function(b){b.addEventListener('click',function(){load(b.dataset.f)})});
 $('#copy').addEventListener('click',function(){navigator.clipboard.writeText(text).then(function(){$('#copy').textContent='Copied'},function(){$('#copy').textContent='Copy failed, select the text'})});
-load('Get-StaleGuestAccounts.ps1');
+load('Get-AppSecretInventory.ps1');
 })();
 </script>
 </body>
