@@ -197,12 +197,12 @@ Want to reproduce the demo safely in a **lab tenant** to prove to stakeholders t
 Always choose your workload identity credential in this order of preference: <br> 
 **1. Managed Identity → 2. Workload Identity Federation → 3. Certificate → 4. Client Secret (exception only).**
 
-- [ ] **Run the inventory** (`Get-AppSecretInventory.ps1`) and remediate apps with mail access + secrets + no owner first.
-- [ ] **Assign two owners** to every critical application-and treat owners as privileged.
-- [ ] **Turn on new-credential alerts** (KQL in Log Analytics/Sentinel, or daily `Get-NewAppCredentials.ps1`).
-- [ ] **Block password addition** in Entra ID Application Policies (with named exclusions only), then remove existing secrets separately.
-- [ ] **Scope mail permissions** with RBAC for Applications in Exchange Online and remove tenant-wide Graph `Mail.Read` / `Mail.Send`.
-- [ ] **Rehearse incident response:** disable the Service Principal, remove unauthorized credentials/owners/grants, rotate reached secrets, and remember that standard non-CAE access tokens can remain valid for ~60–90 minutes. Where supported (single-tenant service principals calling Microsoft Graph with Entra Workload ID Premium), enable **Continuous Access Evaluation (CAE) for workload identities** with the `cp1` client capability.
+-  **Run the inventory** (`Get-AppSecretInventory.ps1`) and remediate apps with mail access + secrets + no owner first.
+-  **Assign two owners** to every critical application-and treat owners as privileged.
+-  **Turn on new-credential alerts** (KQL in Log Analytics/Sentinel, or daily `Get-NewAppCredentials.ps1`).
+-  **Block password addition** in Entra ID Application Policies (with named exclusions only), then remove existing secrets separately.
+-  **Scope mail permissions** with RBAC for Applications in Exchange Online and remove tenant-wide Graph `Mail.Read` / `Mail.Send`.
+-  **Rehearse incident response:** disable the Service Principal, remove unauthorized credentials/owners/grants, rotate reached secrets, and remember that standard non-CAE access tokens can remain valid for ~60–90 minutes. Where supported (single-tenant service principals calling Microsoft Graph with Entra Workload ID Premium), enable **Continuous Access Evaluation (CAE) for workload identities** with the `cp1` client capability.
 
 ---
 
