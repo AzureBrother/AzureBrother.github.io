@@ -2,7 +2,7 @@
 
 Most organizations spend years locking down **human** sign-ins with phishing-resistant MFA, Conditional Access, and Privileged Identity Management. Yet in many Microsoft Entra ID tenants, a single copied application client secret can still sign in as a non-human workload identity - **with no user, no password prompt, and no MFA challenge**.
 
-If that application also holds tenant-wide Microsoft Graph permissions such as `Mail.Read`, `Mail.Send`, or directory write roles, a leaked secret turns into silent, tenant-wide data access—and potentially a planted second credential on another application so that rotating only the compromised secret does not evict the attacker.
+If that application also holds tenant-wide Microsoft Graph permissions such as `Mail.Read`, `Mail.Send`, or directory write roles, a leaked secret turns into silent, tenant-wide data access-and potentially a planted second credential on another application so that rotating only the compromised secret does not evict the attacker.
 
 <!-- TODO: Once the YouTube video is public, replace this callout with the clickable thumbnail:
 If you prefer a visual walkthrough, watch the full demo on the **Azure Brother** YouTube channel:
@@ -20,10 +20,10 @@ Application credentials are not protected by interactive MFA. When an attacker o
 
 In real-world campaigns such as **Storm-3429** (the Ivanti ITSM integration campaign reported by Microsoft Threat Intelligence in December 2026), stolen integration secrets followed a predictable escalation path:
 
-1. **Credential Exposure** — Integration client secrets are exposed upstream or in storage.
-2. **Initial Access** — The attacker authenticates directly as the application from changing cloud IPs. No user, no MFA.
-3. **Discovery** — Microsoft Graph queries map users, groups, roles, applications, and devices.
-4. **Persistence & Collection** — Depending on permissions, attackers add **new secrets or certificates** to other apps or service principals, pull Azure storage keys or AKS credentials, or search mailboxes for keywords like `password`, `secret`, and `API key`.
+1. **Credential Exposure** - Integration client secrets are exposed upstream or in storage.
+2. **Initial Access** - The attacker authenticates directly as the application from changing cloud IPs. No user, no MFA.
+3. **Discovery** - Microsoft Graph queries map users, groups, roles, applications, and devices.
+4. **Persistence & Collection** - Depending on permissions, attackers add **new secrets or certificates** to other apps or service principals, pull Azure storage keys or AKS credentials, or search mailboxes for keywords like `password`, `secret`, and `API key`.
 
 Because of step 4, **rotating the first stolen secret is not enough**. You need a repeatable 4-step defense: **Inventory → Alert → Block → Scope**.
 
@@ -35,7 +35,7 @@ Manually clicking through hundreds of App Registrations and Enterprise Applicati
 
 - Every App Registration and Service Principal holding a **client secret** (excluding SAML token-signing certificates, which also create a `passwordCredentials` entry on service principals).
 - Every Service Principal holding **Critical (Tier 0)** Microsoft Graph / Exchange Online application permissions (e.g., `AppRoleAssignment.ReadWrite.All`, `RoleManagement.ReadWrite.Directory`, `Application.ReadWrite.All`, `Directory.ReadWrite.All`, `UserAuthenticationMethod.ReadWrite.All`, `Policy.ReadWrite.*`, `User.ReadWrite.All`, `Group.ReadWrite.All`, `DeviceManagement*.ReadWrite.All`, `Exchange.ManageAsApp`).
-- Every Service Principal holding **High-Risk** data or broad write permissions — including **mail** (`Mail.*`, `MailboxSettings.*`, `full_access_as_app`, `IMAP.*`, `POP.*`, `SMTP.*`), **Files/SharePoint** (`Files.Read*.All`, `Sites.*`), **Teams** (`Chat.Read*.All`, `ChannelMessage.Read*.All`), `AuditLog.Read.All`, and any other `*.ReadWrite.All` or `*.FullControl.All` Graph permission.
+- Every Service Principal holding **High-Risk** data or broad write permissions - including **mail** (`Mail.*`, `MailboxSettings.*`, `full_access_as_app`, `IMAP.*`, `POP.*`, `SMTP.*`), **Files/SharePoint** (`Files.Read*.All`, `Sites.*`), **Teams** (`Chat.Read*.All`, `ChannelMessage.Read*.All`), `AuditLog.Read.All`, and any other `*.ReadWrite.All` or `*.FullControl.All` Graph permission.
 - **Owners** (highlighting ownerless apps), certificates, federated identity credentials, secret expiration dates, risk tier (`Critical`, `High`, or `SecretOnly`), and optionally last sign-in activity.
 
 ### Download & Run
@@ -90,7 +90,7 @@ AuditLogs
 
 ### Option B: Daily Read-Only PowerShell Report
 
-If you do not yet stream audit logs to Log Analytics or Sentinel, schedule this read-only script to run every 24 hours and report every newly added secret or certificate—showing **who** added it, **which** app was modified, and whether it was a **secret** or a **certificate**:
+If you do not yet stream audit logs to Log Analytics or Sentinel, schedule this read-only script to run every 24 hours and report every newly added secret or certificate-showing **who** added it, **which** app was modified, and whether it was a **secret** or a **certificate**:
 
 👉 <a href="https://github.com/AzureBrother/AzureBrother.github.io/blob/main/scripts/Get-NewAppCredentials.ps1" target="_blank" rel="noopener noreferrer">Get-NewAppCredentials.ps1</a>
 
@@ -107,7 +107,7 @@ If you do not yet stream audit logs to Log Analytics or Sentinel, schedule this 
 .\Get-NewAppCredentials.ps1 -Hours 168 -OutputFolder "C:\temp"
 ```
 
-### Triage Rules: New Credential—Now What?
+### Triage Rules: New Credential-Now What?
 
 Alert on **every** new credential, and tailor your response based on context:
 
@@ -132,7 +132,7 @@ Enabling this policy enforces both `passwordAddition` and `symmetricKeyAddition`
 2. Set **Applies to** to **All applications** (or **All applications with exclusions** if specific legacy apps temporarily require secrets).
 3. Review **service principal credential restrictions** as well so attackers cannot bypass App Registration controls by adding credentials directly to a Service Principal.
 
-> **Important:** Blocking password addition stops *new* secrets from being created. Existing secrets keep working until they expire or you remove them—so pair this policy with your Step 1 inventory cleanup. *(Custom per-application management policies require Microsoft Entra Workload ID licensing.)*
+> **Important:** Blocking password addition stops *new* secrets from being created. Existing secrets keep working until they expire or you remove them-so pair this policy with your Step 1 inventory cleanup. *(Custom per-application management policies require Microsoft Entra Workload ID licensing.)*
 
 ---
 
@@ -142,7 +142,7 @@ By default, granting Microsoft Graph `Mail.Read` or `Mail.Send` (Application) in
 
 Instead, use **RBAC for Applications in Exchange Online** to scope the app to a single approved mailbox (or a tight Management Scope / Administrative Unit):
 
-1. Register the Entra Service Principal inside Exchange Online (`New-ServicePrincipal`)—using the **Enterprise Application (Service Principal) Object ID**, *not* the App Registration Object ID.
+1. Register the Entra Service Principal inside Exchange Online (`New-ServicePrincipal`)-using the **Enterprise Application (Service Principal) Object ID**, *not* the App Registration Object ID.
 2. Create a `New-ManagementScope` targeting only the approved mailbox using `UserPrincipalName` (`PrimarySmtpAddress` is not a supported filter property for Management Scopes).
 3. Assign `Application Mail.Read` or `Application Mail.Send` scoped to that Management Scope via `New-ManagementRoleAssignment`.
 4. Verify with `Test-ServicePrincipalAuthorization`, wait **15–60 minutes (up to 2 hours)** for Exchange Online replication, test the app, and **then remove the tenant-wide Microsoft Graph `Mail.Read` / `Mail.Send` permission from Entra ID**.
@@ -198,7 +198,7 @@ Always choose your workload identity credential in this order of preference: <br
 **1. Managed Identity → 2. Workload Identity Federation → 3. Certificate → 4. Client Secret (exception only).**
 
 - [ ] **Run the inventory** (`Get-AppSecretInventory.ps1`) and remediate apps with mail access + secrets + no owner first.
-- [ ] **Assign two owners** to every critical application—and treat owners as privileged.
+- [ ] **Assign two owners** to every critical application-and treat owners as privileged.
 - [ ] **Turn on new-credential alerts** (KQL in Log Analytics/Sentinel, or daily `Get-NewAppCredentials.ps1`).
 - [ ] **Block password addition** in Entra ID Application Policies (with named exclusions only), then remove existing secrets separately.
 - [ ] **Scope mail permissions** with RBAC for Applications in Exchange Online and remove tenant-wide Graph `Mail.Read` / `Mail.Send`.
