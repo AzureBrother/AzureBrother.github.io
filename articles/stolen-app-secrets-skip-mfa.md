@@ -1,6 +1,6 @@
 # Stolen App Secrets Skip MFA: How to Find, Alert, Block, and Scope Entra ID App Credentials
 
-Most organizations spend years locking down **human** sign-ins with phishing-resistant MFA, Conditional Access, and Privileged Identity Management. Yet in many Microsoft Entra ID tenants, a single copied application client secret can still sign in as a non-human workload identity—**with no user, no password prompt, and no MFA challenge**.
+Most organizations spend years locking down **human** sign-ins with phishing-resistant MFA, Conditional Access, and Privileged Identity Management. Yet in many Microsoft Entra ID tenants, a single copied application client secret can still sign in as a non-human workload identity - **with no user, no password prompt, and no MFA challenge**.
 
 If that application also holds tenant-wide Microsoft Graph permissions such as `Mail.Read`, `Mail.Send`, or directory write roles, a leaked secret turns into silent, tenant-wide data access—and potentially a planted second credential on another application so that rotating only the compromised secret does not evict the attacker.
 
@@ -10,7 +10,7 @@ If you prefer a visual walkthrough, watch the full demo on the **Azure Brother**
 [![Watch the video](https://img.youtube.com/vi/YOUR_VIDEO_ID/maxresdefault.jpg)](https://youtu.be/YOUR_VIDEO_ID)
 -->
 
-> **Video walkthrough:** *Stolen App Secrets Skip MFA. Find Yours Now* — coming soon on the <a href="https://www.youtube.com/@Azure.Brother" target="_blank" rel="noopener noreferrer">Azure Brother YouTube channel</a>.
+> **Video walkthrough:** *Stolen App Secrets Skip MFA. Find Yours Now* - coming soon on the <a href="https://www.youtube.com/@Azure.Brother" target="_blank" rel="noopener noreferrer">Azure Brother YouTube channel</a>.
 
 ---
 
@@ -194,7 +194,7 @@ Want to reproduce the demo safely in a **lab tenant** to prove to stakeholders t
 
 ## Final Entra ID Admin Checklist
 
-Always choose your workload identity credential in this order of preference:
+Always choose your workload identity credential in this order of preference: <br> 
 **1. Managed Identity → 2. Workload Identity Federation → 3. Certificate → 4. Client Secret (exception only).**
 
 - [ ] **Run the inventory** (`Get-AppSecretInventory.ps1`) and remediate apps with mail access + secrets + no owner first.
